@@ -7,6 +7,7 @@
 
 用法：powershell -ExecutionPolicy Bypass -File .\hippo-pet.ps1
 依赖：本文件夹下 pet-assets\（idle/blink/open/full.png + nom.wav / yum.wav）
+错误会写入同目录 pet-err.log，不会让程序崩溃。
 #>
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
@@ -62,19 +63,25 @@ $window.Left = $work.Right - 240
 $window.Top  = $work.Bottom - 240
 
 # 左键拖动
-$img.Add_MouseLeftButtonDown({ param($s, $e) $window.DragMove() })
+$img.Add_MouseLeftButtonDown({
+    try { $window.DragMove() } catch { }
+})
 
 # 右键菜单
 $menu = New-Object System.Windows.Controls.ContextMenu
 $miTop = New-Object System.Windows.Controls.MenuItem
 $miTop.Header = '取消置顶'
 $miTop.Add_Click({
-    if ($window.Topmost) { $window.Topmost = $false; $miTop.Header = '恢复置顶' }
-    else                 { $window.Topmost = $true;  $miTop.Header = '取消置顶' }
+    try {
+        if ($window.Topmost) { $window.Topmost = $false; $miTop.Header = '恢复置顶' }
+        else                 { $window.Topmost = $true;  $miTop.Header = '取消置顶' }
+    } catch { }
 })
 $miExit = New-Object System.Windows.Controls.MenuItem
 $miExit.Header = '退出小河马'
-$miExit.Add_Click({ $window.Close() })
+$miExit.Add_Click({
+    try { $window.Close() } catch { }
+})
 $menu.Items.Add($miTop) | Out-Null
 $menu.Items.Add($miExit) | Out-Null
 $img.ContextMenu = $menu
@@ -92,24 +99,24 @@ $breath.RepeatBehavior = [System.Windows.Media.Animation.RepeatBehavior]::Foreve
 $scale.BeginAnimation([System.Windows.Media.ScaleTransform]::ScaleXProperty, $breath)
 $scale.BeginAnimation([System.Windows.Media.ScaleTransform]::ScaleYProperty, $breath)
 
-# ---- 待机眨眼（约 3.2 秒眨一次）----
+# ---- 待机眨眼：单定时器状态切换（3.2 秒睁眼 -> 180ms 闭眼 -> 循环）----
 $script:eating = $false
-$script:blinking = $false
+$script:blinkPhase = 0
 $blinkTimer = New-Object System.Windows.Threading.DispatcherTimer
 $blinkTimer.Interval = [TimeSpan]::FromSeconds(3.2)
 $blinkTimer.Add_Tick({
-    if (-not $script:eating -and -not $script:blinking) {
-        $script:blinking = $true
-        $img.Source = $frames['blink']
-        $back = New-Object System.Windows.Threading.DispatcherTimer
-        $back.Interval = [TimeSpan]::FromMilliseconds(180)
-        $back.Add_Tick({
-            if (-not $script:eating) { $img.Source = $frames['idle'] }
-            $script:blinking = $false
-            $back.Stop()
-        })
-        $back.Start()
-    }
+    try {
+        if ($script:eating) { return }
+        if ($script:blinkPhase -eq 0) {
+            $img.Source = $frames['blink']
+            $script:blinkPhase = 1
+            $blinkTimer.Interval = [TimeSpan]::FromMilliseconds(180)
+        } else {
+            $img.Source = $frames['idle']
+            $script:blinkPhase = 0
+            $blinkTimer.Interval = [TimeSpan]::FromSeconds(3.2)
+        }
+    } catch { Write-Log "blink err: $($_.Exception.Message)" }
 })
 $blinkTimer.Start()
 
@@ -128,16 +135,23 @@ $script:anim = @()
 $script:animIdx = 0
 $timer = New-Object System.Windows.Threading.DispatcherTimer
 $timer.Add_Tick({
-    if ($script:animIdx -lt $script:anim.Count) {
-        $step = $script:anim[$script:animIdx]
-        $img.Source = $frames[$step[0]]
-        # 进入最后一个“吃饱”帧时放满足音效
-        if ($script:animIdx -eq ($script:anim.Count - 1) -and $step[0] -eq 'full') {
-            try { $playerYum.Play() } catch { Write-Log "yum err: $($_.Exception.Message)" }
+    try {
+        if ($script:animIdx -lt $script:anim.Count) {
+            $step = $script:anim[$script:animIdx]
+            $img.Source = $frames[$step[0]]
+            # 进入最后一个“吃饱”帧时放满足音效
+            if ($script:animIdx -eq ($script:anim.Count - 1) -and $step[0] -eq 'full') {
+                try { $playerYum.Play() } catch { Write-Log "yum err: $($_.Exception.Message)" }
+            }
+            $timer.Interval = [TimeSpan]::FromMilliseconds([int]$step[1])
+            $script:animIdx++
+        } else {
+            $timer.Stop()
+            $script:eating = $false
+            $img.Source = $frames['idle']
         }
-        $timer.Interval = [TimeSpan]::FromMilliseconds($step[1])
-        $script:animIdx++
-    } else {
+    } catch {
+        Write-Log "eat err: $($_.Exception.Message)"
         $timer.Stop()
         $script:eating = $false
         $img.Source = $frames['idle']
@@ -161,27 +175,35 @@ function Start-EatAnimation {
 
 # ---- 拖放事件 ----
 $window.Add_DragOver({
-    param($s, $e)
-    if ($e.Data.GetDataPresent([System.Windows.DataFormats]::FileDrop)) {
-        $e.Effect = [System.Windows.DragDropEffects]::Copy
-        $e.Handled = $true
-    }
+    try {
+        if ($e.Data.GetDataPresent([System.Windows.DataFormats]::FileDrop)) {
+            $e.Effect = [System.Windows.DragDropEffects]::Copy
+            $e.Handled = $true
+        }
+    } catch { }
 })
 $window.Add_Drop({
-    param($s, $e)
-    if ($e.Data.GetDataPresent([System.Windows.DataFormats]::FileDrop)) {
-        $files = [string[]]$e.Data.GetData([System.Windows.DataFormats]::FileDrop)
-        Write-Log "drop $($files.Count) item(s)"
-        foreach ($f in $files) {
-            try { Send-ToHippoBin $f; Write-Log "recycled: $f" } catch { Write-Log "recycle err: $($_.Exception.Message)" }
+    try {
+        if ($e.Data.GetDataPresent([System.Windows.DataFormats]::FileDrop)) {
+            $files = [string[]]$e.Data.GetData([System.Windows.DataFormats]::FileDrop)
+            Write-Log "drop $($files.Count) item(s)"
+            foreach ($f in $files) {
+                try { Send-ToHippoBin $f; Write-Log "recycled: $f" }
+                catch { Write-Log "recycle err: $($_.Exception.Message)" }
+            }
+            Start-EatAnimation
         }
-        Start-EatAnimation
-    }
+    } catch { Write-Log "drop err: $($_.Exception.Message)" }
 })
 
 $window.Add_Closed({
-    $timer.Stop()
-    $blinkTimer.Stop()
+    try {
+        $timer.Stop()
+        $blinkTimer.Stop()
+    } catch { }
 })
+
+Write-Log "pet started"
 $window.ShowDialog() | Out-Null
+Write-Log "pet exited"
 
