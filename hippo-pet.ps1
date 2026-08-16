@@ -203,7 +203,14 @@ $window.Add_Closed({
     } catch { }
 })
 
-Write-Log "pet started"
-$window.ShowDialog() | Out-Null
-Write-Log "pet exited"
+try {
+    Write-Log "pet started"
+    $window.ShowDialog() | Out-Null
+    Write-Log "pet exited (user closed it)"
+} catch {
+    Write-Log "FATAL: $($_.Exception.Message)"
+    Write-Log "STACK: $($_.ScriptStackTrace)"
+    throw
+}
+
 
