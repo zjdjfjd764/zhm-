@@ -1,0 +1,11 @@
+# logs / local junk
+pet-err.log
+preview/check-*.png
+
+# OS junk
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# git
+.git/

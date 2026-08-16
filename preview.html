@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>小河马回收站图标 · 预览</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+    background: linear-gradient(160deg, #1b2430 0%, #141a22 100%);
+    color: #e8edf2; min-height: 100vh; padding: 40px 24px;
+  }
+  h1 { text-align: center; font-size: 28px; letter-spacing: 1px; }
+  p.sub { text-align: center; color: #93a1b3; margin: 10px 0 36px; font-size: 15px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 28px; max-width: 860px; margin: 0 auto; }
+  .card { background: #202b38; border: 1px solid #2e3c4d; border-radius: 18px; padding: 26px; box-shadow: 0 10px 30px rgba(0,0,0,.35); }
+  .card h2 { font-size: 19px; margin-bottom: 4px; }
+  .card .tag { font-size: 13px; color: #7fcd9a; margin-bottom: 18px; }
+  .hero { display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at 50% 40%, #3b4a5c 0%, #26313f 70%); border-radius: 14px; padding: 30px; margin-bottom: 20px; }
+  .hero img { width: 200px; height: 200px; image-rendering: auto; }
+  .sizes { display: flex; align-items: center; justify-content: center; gap: 26px; }
+  .sizes div { text-align: center; }
+  .sizes img { display: block; margin: 0 auto 6px; }
+  .sizes span { font-size: 12px; color: #93a1b3; }
+  .note { max-width: 860px; margin: 32px auto 0; background: #1c2530; border: 1px solid #2e3c4d; border-radius: 14px; padding: 20px 24px; font-size: 14px; line-height: 1.9; color: #c3cdd9; }
+  .note b { color: #7fcd9a; }
+  code { background: #10161d; padding: 2px 7px; border-radius: 6px; font-size: 13px; color: #9fc3e8; }
+</style>
+</head>
+<body>
+  <h1>🦛 小河马回收站图标</h1>
+  <p class="sub">张嘴等投喂 × 吃饱塞满 —— 回收站从此有灵魂</p>
+
+  <div class="grid">
+    <div class="card">
+      <h2>🗑️ 空桶 · 张嘴等投喂</h2>
+      <div class="tag">回收站是空的 → 河马张大嘴，饿着等你投喂垃圾</div>
+      <div class="hero"><img src="preview/hippo-empty-256.png" alt="空桶：张嘴等投喂的河马"></div>
+      <div class="sizes">
+        <div><img src="preview/hippo-empty-48.png" alt="48px"><span>48px</span></div>
+        <div><img src="preview/hippo-empty-32.png" alt="32px"><span>32px</span></div>
+        <div><img src="preview/hippo-empty-16.png" alt="16px"><span>16px</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>♻️ 满桶 · 吃饱塞满</h2>
+      <div class="tag">回收站有垃圾 → 河马嘴里塞满纸团/易拉罐/香蕉皮，一脸满足</div>
+      <div class="hero"><img src="preview/hippo-full-256.png" alt="满桶：嘴里塞满垃圾的河马"></div>
+      <div class="sizes">
+        <div><img src="preview/hippo-full-48.png" alt="48px"><span>48px</span></div>
+        <div><img src="preview/hippo-full-32.png" alt="32px"><span>32px</span></div>
+        <div><img src="preview/hippo-full-16.png" alt="16px"><span>16px</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="note">
+    <b>🦛 桌面宠物：</b>运行 <code>hippo-pet.ps1</code>，把文件拖到小河马身上，它会张嘴"啊呜"吃掉并送进回收站（左键拖动位置，右键退出）。<br>
+    <b>安装图标：</b>右键 <code>apply-hippo-recycle-bin.ps1</code> → “使用 PowerShell 运行”（资源管理器会重启一下，桌面闪一下属正常）。<br>
+    <b>还原：</b>右键 <code>restore-hippo-recycle-bin.ps1</code> → “使用 PowerShell 运行”。<br>
+    <b>原理：</b>写入 <code>HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\CLSID\{645FF040-…}\DefaultIcon</code> 的 <code>(默认)</code>/<code>empty</code>/<code>full</code> 三个值（带 <code>,0</code> 后缀），无需管理员权限，只影响当前账户。
+  </div>
+</body>
+</html>
