@@ -1,7 +1,7 @@
 # install.ps1 - One-click install: Hippo Recycle Bin icon (+ optional desktop pet)
 #
 # Usage (PowerShell):
-#   iwr -useb https://raw.githubusercontent.com/YOUR_GITHUB_USERNAME/hippo-recycle-bin/main/install.ps1 | iex
+#   iwr -useb https://raw.githubusercontent.com/zjdjfjd764/zhm-/main/install.ps1 | iex
 # or:
 #   powershell -ExecutionPolicy Bypass -File .\install.ps1
 #
@@ -12,7 +12,7 @@
 #   4. Optionally downloads and starts the desktop pet
 $ErrorActionPreference = 'Stop'
 
-$Base = 'https://raw.githubusercontent.com/YOUR_GITHUB_USERNAME/hippo-recycle-bin/main'
+$Base = 'https://raw.githubusercontent.com/zjdjfjd764/zhm-/main'
 $clsid = '{645FF040-5081-101B-9F08-00AA002F954E}'
 
 $iconDir = Join-Path $env:LOCALAPPDATA 'HippoRecycleBin'

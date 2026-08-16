@@ -12,7 +12,7 @@
 （无需管理员权限、不碰系统文件、随时可还原）：
 
 ```powershell
-iwr -useb https://raw.githubusercontent.com/YOUR_GITHUB_USERNAME/hippo-recycle-bin/main/install.ps1 | iex
+iwr -useb https://raw.githubusercontent.com/zjdjfjd764/zhm-/main/install.ps1 | iex
 ```
 
 安装脚本会：下载图标 → 写入每用户注册表覆盖 → 清缓存并重启资源管理器 →
@@ -21,11 +21,10 @@ iwr -useb https://raw.githubusercontent.com/YOUR_GITHUB_USERNAME/hippo-recycle-b
 还原默认图标：
 
 ```powershell
-iwr -useb https://raw.githubusercontent.com/YOUR_GITHUB_USERNAME/hippo-recycle-bin/main/restore.ps1 | iex
+iwr -useb https://raw.githubusercontent.com/zjdjfjd764/zhm-/main/restore.ps1 | iex
 ```
 
-> ⚠️ 推送前把上面命令里的 `YOUR_GITHUB_USERNAME` 换成你的 GitHub 用户名；
-> 仓库需为**公开**，别人才能通过 raw 链接直接下载。
+> 仓库需保持**公开**，别人才能通过 raw 链接直接下载。
 > 实现原理与 [recycle-bin-themes](https://github.com/technoluc/recycle-bin-themes) 一致。
 
 ## 1️⃣ 桌面宠物小河马（会张嘴吃文件）
