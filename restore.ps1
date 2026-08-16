@@ -1,7 +1,8 @@
 # restore.ps1 - Restore the default Windows Recycle Bin icon
 #
 # Usage (PowerShell):
-#   iwr -useb https://raw.githubusercontent.com/zjdjfjd764/zhm-/main/restore.ps1 | iex
+#   International:  iwr -useb https://raw.githubusercontent.com/zjdjfjd764/zhm-/main/restore.ps1 | iex
+#   China / CDN:    iwr -useb https://cdn.jsdelivr.net/gh/zjdjfjd764/zhm-@main/restore.ps1 | iex
 $ErrorActionPreference = 'Stop'
 
 $clsid = '{645FF040-5081-101B-9F08-00AA002F954E}'

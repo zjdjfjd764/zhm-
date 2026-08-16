@@ -1,7 +1,8 @@
 # install.ps1 - One-click install: Hippo Recycle Bin icon (+ optional desktop pet)
 #
 # Usage (PowerShell):
-#   iwr -useb https://raw.githubusercontent.com/zjdjfjd764/zhm-/main/install.ps1 | iex
+#   International:  iwr -useb https://raw.githubusercontent.com/zjdjfjd764/zhm-/main/install.ps1 | iex
+#   China / CDN:    iwr -useb https://cdn.jsdelivr.net/gh/zjdjfjd764/zhm-@main/install.ps1 | iex
 # or:
 #   powershell -ExecutionPolicy Bypass -File .\install.ps1
 #
@@ -12,15 +13,32 @@
 #   4. Optionally downloads and starts the desktop pet
 $ErrorActionPreference = 'Stop'
 
-$Base = 'https://raw.githubusercontent.com/zjdjfjd764/zhm-/main'
+# Two download sources; the script tries them in order.
+$Bases = @(
+    'https://raw.githubusercontent.com/zjdjfjd764/zhm-/main',
+    'https://cdn.jsdelivr.net/gh/zjdjfjd764/zhm-@main'
+)
 $clsid = '{645FF040-5081-101B-9F08-00AA002F954E}'
+
+function Get-File([string]$rel, [string]$out) {
+    foreach ($b in $Bases) {
+        try {
+            Invoke-WebRequest -UseBasicParsing "$b/$rel" -OutFile $out -TimeoutSec 30
+            Write-Host "  downloaded: $rel"
+            return
+        } catch {
+            Write-Host "  source failed, trying next: $b"
+        }
+    }
+    throw "Could not download $rel from any source."
+}
 
 $iconDir = Join-Path $env:LOCALAPPDATA 'HippoRecycleBin'
 New-Item -ItemType Directory -Force -Path $iconDir | Out-Null
 
 Write-Host 'Downloading hippo icons...'
-Invoke-WebRequest -UseBasicParsing "$Base/icons/hippo-empty.ico" -OutFile (Join-Path $iconDir 'hippo-empty.ico')
-Invoke-WebRequest -UseBasicParsing "$Base/icons/hippo-full.ico"  -OutFile (Join-Path $iconDir 'hippo-full.ico')
+Get-File 'icons/hippo-empty.ico' (Join-Path $iconDir 'hippo-empty.ico')
+Get-File 'icons/hippo-full.ico'  (Join-Path $iconDir 'hippo-full.ico')
 
 Write-Host 'Writing registry override...'
 $key = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\CLSID\$clsid\DefaultIcon"
@@ -51,16 +69,16 @@ Write-Host 'DONE! Your Recycle Bin is now a hungry hippo.' -ForegroundColor Gree
 Write-Host '  Empty bin = hippo with open mouth, waiting to be fed'
 Write-Host '  Full bin  = hippo with cheeks stuffed with trash'
 Write-Host 'If the icon does not refresh, sign out and back in once.'
-Write-Host ('To restore the default icon later: iwr -useb ' + $Base + '/restore.ps1 | iex')
+Write-Host ('To restore the default icon later: iwr -useb ' + $Bases[0] + '/restore.ps1 | iex')
 
 $answer = Read-Host 'Also install the desktop pet (a hippo that eats files you drag onto it)? [y/N]'
 if ($answer -match '^[yY]') {
     Write-Host 'Downloading desktop pet...'
     $petDir = Join-Path $iconDir 'pet-assets'
     New-Item -ItemType Directory -Force -Path $petDir | Out-Null
-    Invoke-WebRequest -UseBasicParsing "$Base/hippo-pet.ps1" -OutFile (Join-Path $iconDir 'hippo-pet.ps1')
+    Get-File 'hippo-pet.ps1' (Join-Path $iconDir 'hippo-pet.ps1')
     foreach ($a in @('idle.png', 'blink.png', 'open.png', 'full.png', 'nom.wav', 'yum.wav')) {
-        Invoke-WebRequest -UseBasicParsing "$Base/pet-assets/$a" -OutFile (Join-Path $petDir $a)
+        Get-File "pet-assets/$a" (Join-Path $petDir $a)
     }
     Start-Process powershell -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $iconDir 'hippo-pet.ps1')
     Write-Host 'Pet started. Drag files onto the hippo to feed it!' -ForegroundColor Green

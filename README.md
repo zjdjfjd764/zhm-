@@ -8,23 +8,31 @@
 
 ## 🚀 一键安装（分享给任何人）
 
-在 **PowerShell** 里运行这一行，回收站立刻变成小河马
+在 **PowerShell** 里运行下面任一行，回收站立刻变成小河马
 （无需管理员权限、不碰系统文件、随时可还原）：
+
+**国内用户（jsDelivr CDN，已验证可用）：**
+
+```powershell
+iwr -useb https://cdn.jsdelivr.net/gh/zjdjfjd764/zhm-@main/install.ps1 | iex
+```
+
+**国际用户（GitHub 官方 raw）：**
 
 ```powershell
 iwr -useb https://raw.githubusercontent.com/zjdjfjd764/zhm-/main/install.ps1 | iex
 ```
 
-安装脚本会：下载图标 → 写入每用户注册表覆盖 → 清缓存并重启资源管理器 →
+安装脚本会：下载图标（自动在 raw / CDN 间回退）→ 写入每用户注册表覆盖 → 清缓存并重启资源管理器 →
 询问是否顺便安装桌面宠物（`y` 即装）。
 
-还原默认图标：
+还原默认图标（同样两种通道）：
 
 ```powershell
-iwr -useb https://raw.githubusercontent.com/zjdjfjd764/zhm-/main/restore.ps1 | iex
+iwr -useb https://cdn.jsdelivr.net/gh/zjdjfjd764/zhm-@main/restore.ps1 | iex
 ```
 
-> 仓库需保持**公开**，别人才能通过 raw 链接直接下载。
+> 仓库需保持**公开**，别人才能直接下载。
 > 实现原理与 [recycle-bin-themes](https://github.com/technoluc/recycle-bin-themes) 一致。
 
 ## 1️⃣ 桌面宠物小河马（会张嘴吃文件）
